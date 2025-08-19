@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Datepicker </title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #f4f4f4;
+            padding: 40px;
+        }
+        .datepicker{
+            position: relative;
+            width:280px;
+            margin: auto;
+        }
+
+        .input-wrap{
+            display: flex;
+            align-items: center;
+            background: white;
+            border: solid 1px gray;
+            border-radius: 5px;
+            padding: 8px 12px;
+        }
+
+        .input-wrap input{
+            align-items: center;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            flex: 1;
+            color: #333;
+        }
+        .icon{
+            background: url('https://upload.wikimedia.org/wikipedia/commons/3/3c/Calendar_icon_2.svg') no-repeat center;
+            width: 18px;
+            height: 18px;
+            background-size: contain;
+            cursor: pointer;
+        }
+        .calendar{
+            position: absolute;
+            top: 50px;
+            left: 0;
+            width: 100%;
+            background: white;
+            border: solid 1px gray;
+            padding: 16px;
+            z-index: 10;
+        }
+        
+        .calendar-header{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .calendar-header button{
+            background: none;
+            border: none;
+            outline: none;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .calendar-header span {
+            font-weight: bold;
+        }
+
+        .calendar-grid{
+           display: grid;
+           gap: 5px;
+           grid-template-columns: repeat(7, 1fr); 
+           cursor: pointer;
+           left: 0;
+           text-align: center;
+        }
+
+        .calendar-grid div{
+            padding: 6px;
+            border-radius: 5px;
+            background: #f0f0f0;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .calendar-grid .day {
+            font-weight: bold;
+            background: transparent;
+            cursor: default;
+        }
+
+
+
+    </style>
+</head>
+<body>
+    <div class="datepicker">
+        <div class="input-wrap">
+            <input type="text" id="date-input" placeholder="dd / mm / yyyy /">
+            <div class="icon"></div>
+        </div>
+
+        <div class="calendar">
+            <div class="calendar-header">
+            <button id="prev-month">&lt;</button>
+            <span id="month-year"></span>
+            <button id="next-month">&gt;</button>
+        </div>
+
+        <div class="calendar-grid" id="calendar-grid">
+            <div class="day">Sun</div> <div class="day">Mon</div> <div class="day">Tue</div>
+            <div class="day">Wed</div> <div class="day">Thur</div> <div class="day">Fri</div> <div class="day">Sat</div>
+        </div>
+        </div>
+    </div>
+</body>
+<script>
+    const input = document.getElementById('date-input');
+    const grid = document.getElementById('calendar-grid');
+    const monthyear = document.getElementById('month-year');
+    const prevbtn = document.getElementById('prev-month');
+    const nextbtn = document.getElementById('next-month');
+
+    let currentdate = new Date();
+
+    function newCalendar (date) {
+        const year = date.getFullYear();
+        const month = date.getMonth();
+        const firstday = new Date(year, month, 1).getDay();
+        const daysInmonth = new Date(year, month + 1,0).getDate();
+
+        monthyear.textContent = `${date.toLocaleString('default', {month: 'long'})} ${year}`;
+        grid.querySelectorAll('div:not(.day)').forEach(el => el.remove());
+
+        for(let i=0; i<firstday; i++){
+            const blank = document.createElement('div');
+            grid.appendChild(blank);
+        }
+
+        for(let d=1; d<=daysInmonth; d++){
+            const cell = document.createElement('div');
+            cell.textContent = d;
+            cell.addEventListener('click', ()=>{
+                const dd =String(d).padStart(2,"0") ;
+                const mm =String(month +1).padStart(2,"0") ;
+                input.value= `${dd} / ${mm} / ${year}`;
+            });
+            grid.appendChild(cell);
+        }
+    }
+
+    prevbtn.addEventListener('click',()=>{
+        currentdate.setMonth(currentdate.getMonth() - 1);
+        newCalendar(currentdate);
+    })
+
+    nextbtn.addEventListener('click',()=>{
+        currentdate.setMonth(currentdate.getMonth() + 1);
+        newCalendar(currentdate);
+    })
+
+
+    newCalendar(currentdate);
+ 
+</script>
+</html>
